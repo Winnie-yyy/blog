@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ user.username }} - 个人资料{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 侧边栏（个人中心菜单） -->
+    <div class="col-lg-3 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <!-- 头像 -->
+                <div class="mb-3">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}"
+                         alt="{{ user.username }}"
+                         class="rounded-circle border"
+                         width="120"
+                         height="120">
+                    {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}"
+                         alt="默认头像"
+                         class="rounded-circle border"
+                         width="120"
+                         height="120">
+                    {% endif %}
+                </div>
+
+                <!-- 用户名 -->
+                <h4 class="card-title">{{ user.username }}</h4>
+                {% if user.first_name or user.last_name %}
+                <p class="text-muted">{{ user.first_name }} {{ user.last_name }}</p>
+                {% endif %}
+
+                <!-- 徽章 -->
+                <div class="mb-3">
+                    {% if user.is_staff %}
+                    <span class="badge bg-danger">管理员</span>
+                    {% endif %}
+                    <span class="badge bg-primary">会员</span>
+                    <span class="badge bg-success">作者</span>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="row text-center mb-3">
+                    <div class="col-4">
+                        <h5 class="mb-1">{{ user.articles.count }}</h5>
+                        <small class="text-muted">文章</small>
+                    </div>
+                    <div class="col-4">
+                        <h5 class="mb-1">{{ user.comments.count }}</h5>
+                        <small class="text-muted">评论</small>
+                    </div>
+                    <div class="col-4">
+                        <h5 class="mb-1">0</h5>
+                        <small class="text-muted">粉丝</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个人中心菜单 -->
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="bi bi-person-circle text-primary me-2"></i>
+                    <a href="{% url 'profile' %}" class="text-decoration-none flex-grow-1">
+                        个人资料
+                    </a>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="bi bi-file-text text-success me-2"></i>
+                    <a href="{% url 'my_articles' %}" class="text-decoration-none flex-grow-1">
+                        我的文章
+                    </a>
+                    <span class="badge bg-primary rounded-pill">{{ user.articles.count }}</span>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="bi bi-chat-dots text-info me-2"></i>
+                    <a href="#" class="text-decoration-none flex-grow-1">
+                        我的评论
+                    </a>
+                    <span class="badge bg-primary rounded-pill">{{ user.comments.count }}</span>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="bi bi-bookmark text-warning me-2"></i>
+                    <a href="#" class="text-decoration-none flex-grow-1">
+                        收藏的文章
+                    </a>
+                </li>
+                <li class="list-group-item d-flex align-items-center">
+                    <i class="bi bi-gear text-secondary me-2"></i>
+                    <a href="{% url 'account_settings' %}" class="text-decoration-none flex-grow-1">
+                        账户设置
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 快速操作 -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-lightning me-2"></i>快速操作
+                </h6>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'article_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>写文章
+                    </a>
+                    <a href="{% url 'draft_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil me-2"></i>草稿箱
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="col-lg-9">
+        <!-- 个人信息卡片 -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>个人信息
+                </h5>
+                <a href="{% url 'profile_update' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil me-1"></i>编辑
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- 基本信息 -->
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="120">用户名：</th>
+                                <td>{{ user.username }}</td>
+                            </tr>
+                            <tr>
+                                <th>邮箱：</th>
+                                <td>{{ user.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>注册时间：</th>
+                                <td>{{ user.date_joined|date:"Y年m月d日" }}</td>
+                            </tr>
+                            <tr>
+                                <th>最后登录：</th>
+                                <td>{{ user.last_login|date:"Y年m月d日 H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- 个人介绍 -->
+                    <div class="col-md-6">
+                        <h6 class="border-bottom pb-2">个人简介</h6>
+                        {% if user.bio %}
+                        <p>{{ user.bio|linebreaks }}</p>
+                        {% else %}
+                        <p class="text-muted">还没有个人介绍，快来完善一下吧！</p>
+                        {% endif %}
+
+                        <!-- 联系信息 -->
+                        <h6 class="border-bottom pb-2 mt-4">联系信息</h6>
+                        <ul class="list-unstyled">
+                            {% if user.website %}
+                            <li class="mb-2">
+                                <i class="bi bi-globe me-2"></i>
+                                <a href="{{ user.website }}" target="_blank">{{ user.website }}</a>
+                            </li>
+                            {% endif %}
+                            {% if user.location %}
+                            <li class="mb-2">
+                                <i class="bi bi-geo-alt me-2"></i>{{ user.location }}
+                            </li>
+                            {% endif %}
+                        </ul>
+
+                        <!-- 社交媒体 -->
+                        {% if user.github or user.twitter %}
+                        <h6 class="border-bottom pb-2 mt-4">社交媒体</h6>
+                        <div class="d-flex gap-2">
+                            {% if user.github %}
+                            <a href="{{ user.github }}" class="btn btn-outline-dark btn-sm" target="_blank">
+                                <i class="bi bi-github"></i> GitHub
+                            </a>
+                            {% endif %}
+                            {% if user.twitter %}
+                            <a href="{{ user.twitter }}" class="btn btn-outline-info btn-sm" target="_blank">
+                                <i class="bi bi-twitter"></i> Twitter
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 最近活动 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2"></i>最近活动
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <!-- 最近文章 -->
+                    {% for article in recent_articles %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-file-text text-primary me-2"></i>
+                            <a href="{{ article.get_absolute_url }}" class="text-decoration-none">
+                                {{ article.title }}
+                            </a>
+                            <small class="text-muted ms-2">{{ article.publish_date|date:"m-d H:i" }}</small>
+                        </div>
+                        <span class="badge bg-light text-dark">
+                            <i class="bi bi-eye me-1"></i>{{ article.views }}
+                        </span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-center text-muted py-4">
+                        还没有发表过文章
+                    </li>
+                    {% endfor %}
+
+                    <!-- 最近评论 -->
+                    {% for comment in recent_comments %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-chat-dots text-success me-2"></i>
+                            评论了
+                            <a href="{{ comment.article.get_absolute_url }}" class="text-decoration-none">
+                                {{ comment.article.title }}
+                            </a>
+                            <small class="text-muted ms-2">{{ comment.created_date|date:"m-d H:i" }}</small>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-center text-muted py-4">
+                        还没有发表过评论
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- 成就统计 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-trophy me-2"></i>成就统计
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="bi bi-pencil-square display-6 text-primary mb-2"></i>
+                            <h4>{{ user.articles.count }}</h4>
+                            <p class="small text-muted mb-0">发表文章</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="bi bi-chat-square-text display-6 text-success mb-2"></i>
+                            <h4>{{ user.comments.count }}</h4>
+                            <p class="small text-muted mb-0">发表评论</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="bi bi-eye display-6 text-info mb-2"></i>
+                            <h4>{{ total_views }}</h4>
+                            <p class="small text-muted mb-0">文章阅读量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="bi bi-heart display-6 text-danger mb-2"></i>
+                            <h4>{{ total_likes }}</h4>
+                            <p class="small text-muted mb-0">获得点赞</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 活跃度图表（占位） -->
+                <div class="mt-4 text-center">
+                    <div class="bg-light p-5 rounded">
+                        <i class="bi bi-bar-chart display-1 text-muted mb-3"></i>
+                        <p class="text-muted">活跃度图表（开发中）</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .list-group-item {
+        border: none;
+        padding: 0.75rem 0;
+    }
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    .table th {
+        font-weight: 600;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}

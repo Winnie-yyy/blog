@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}登录 - MyBlog{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h3 class="mb-0">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>欢迎回来
+                </h3>
+                <p class="mt-2 mb-0 small">登录到你的账户</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <!-- 用户名/邮箱 -->
+                    <div class="mb-3">
+                        {{ form.username|as_crispy_field }}
+                    </div>
+
+                    <!-- 密码 -->
+                    <div class="mb-3">
+                        {{ form.password|as_crispy_field }}
+                        <div class="text-end mt-1">
+                            <a href="{% url 'password_reset' %}" class="small text-decoration-none">
+                                忘记密码？
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 记住我 -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember">
+                        <label class="form-check-label small" for="rememberMe">
+                            记住我
+                        </label>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-lock me-2"></i>登录
+                        </button>
+                    </div>
+
+                    <!-- 社交登录 -->
+                    <div class="text-center mb-4">
+                        <p class="text-muted mb-3">或使用以下方式登录</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <button type="button" class="btn btn-outline-danger">
+                                <i class="bi bi-google"></i> Google
+                            </button>
+                            <button type="button" class="btn btn-outline-dark">
+                                <i class="bi bi-github"></i> GitHub
+                            </button>
+                            <button type="button" class="btn btn-outline-primary">
+                                <i class="bi bi-wechat"></i> 微信
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 注册链接 -->
+                    <div class="text-center border-top pt-4">
+                        <p class="mb-0">
+                            还没有账号？
+                            <a href="{% url 'register' %}" class="text-decoration-none fw-bold">
+                                立即注册
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 游客访问 -->
+        <div class="mt-4 text-center">
+            <p class="text-muted mb-2">想先浏览一下？</p>
+            <a href="{% url 'article_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-eye me-2"></i>以游客身份浏览
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 自动聚焦到用户名输入框
+    document.addEventListener('DOMContentLoaded', function() {
+        const usernameInput = document.querySelector('input[name="username"]');
+        if (usernameInput) {
+            usernameInput.focus();
+        }
+    });
+</script>
+{% endblock %}
