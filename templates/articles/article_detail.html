@@ -1,10 +1,182 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block content %}
+<article>
+    <!-- 文章内容 -->
+    <header class="mb-4">
+        <h1 class="fw-bolder mb-1">{{ article.title }}</h1>
+        <div class="text-muted fst-italic mb-2">
+            作者: {{ article.author.username }} |
+            发布时间: {{ article.publish|date:"Y-m-d H:i" }} |
+            最后更新: {{ article.updated|date:"Y-m-d H:i" }}
+        </div>
+        <div class="mb-3">
+            {% for tag in article.tags.all %}
+            <span class="badge bg-secondary">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- 操作按钮 -->
+        {% if user == article.author %}
+        <div class="btn-group mb-4">
+            <a href="{% url 'articles:article_update' article.pk %}" class="btn btn-sm btn-outline-primary">
+                编辑
+            </a>
+            <a href="{% url 'articles:article_delete' article.pk %}" class="btn btn-sm btn-outline-danger">
+                删除
+            </a>
+            {% if article.status == 'draft' %}
+            <span class="btn btn-sm btn-warning">草稿</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </header>
+
+    <!-- 封面图 -->
+    {% if article.cover_image %}
+    <figure class="mb-4">
+        <img class="img-fluid rounded" src="{{ article.cover_image.url }}" alt="{{ article.title }}">
+    </figure>
+    {% endif %}
+
+    <!-- 文章内容 -->
+    <section class="mb-5">
+        {{ article.content|safe }}
+    </section>
+
+    <!-- 统计信息 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <i class="bi bi-eye"></i>
+                    <span class="ms-2">浏览: {{ article.views }}</span>
+                </div>
+                <div class="col-md-4">
+                    <i class="bi bi-heart"></i>
+                    <span class="ms-2">点赞: <span id="likes-count">{{ article.likes_count }}</span></span>
+                </div>
+                <div class="col-md-4">
+                    <i class="bi bi-chat"></i>
+                    <span class="ms-2">评论: {{ article.comments_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 点赞按钮 -->
+    <div class="mb-5">
+        <button id="like-btn" class="btn {% if has_liked %}btn-danger{% else %}btn-outline-danger{% endif %}"
+                data-article-id="{{ article.pk }}">
+            <i class="bi bi-heart{% if has_liked %}-fill{% endif %}"></i>
+            <span id="like-text">{% if has_liked %}取消点赞{% else %}点赞{% endif %}</span>
+        </button>
+    </div>
+
+    <!-- 评论部分 -->
+    <section class="mb-5">
+        <div class="card bg-light">
+            <div class="card-body">
+                <!-- 评论表单 -->
+                {% if user.is_authenticated %}
+                <form id="comment-form" method="post" action="{% url 'articles:add_comment' article.pk %}">
+                    {% csrf_token %}
+                    <div class="form-group mb-3">
+                        <label>
+<textarea name="content" class="form-control" rows="3"
+          placeholder="写下你的评论..." required></textarea>
+                        </label>
+                    </div>
+                    <input type="hidden" name="parent_id" id="parent-id" value="">
+                    <button type="submit" class="btn btn-primary">发表评论</button>
+                </form>
+                {% else %}
+                <p class="text-muted">请<a href="{% url 'login' %}">登录</a>后发表评论</p>
+                {% endif %}
+
+                <!-- 评论列表 -->
+                <div id="comments-section" class="mt-4">
+                    {% for comment in comments %}
+                    {% include 'articles/partials/comment.html' with comment=comment %}
+                    {% empty %}
+                    <p class="text-muted">暂无评论</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+</article>
+
+<!-- JavaScript -->
+<script>
+// 点赞功能
+document.getElementById('like-btn').addEventListener('click', function() {
+    const articleId = this.dataset.articleId;
+    const likeBtn = this;
+
+    fetch(`/articles/${articleId}/like/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // 更新点赞数
+            document.getElementById('likes-count').textContent = data.likes_count;
+
+            // 更新按钮状态
+            if (data.message === '点赞成功') {
+                likeBtn.classList.remove('btn-outline-danger');
+                likeBtn.classList.add('btn-danger');
+                document.getElementById('like-text').textContent = '取消点赞';
+            } else {
+                likeBtn.classList.remove('btn-danger');
+                likeBtn.classList.add('btn-outline-danger');
+                document.getElementById('like-text').textContent = '点赞';
+            }
+        }
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+// 评论功能
+document.getElementById('comment-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // 清空表单
+            this.reset();
+            // 显示成功消息
+            alert('评论成功！');
+            // 可以在这里添加动态更新评论列表的逻辑
+            location.reload(); // 简单刷新页面
+        }
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+// 回复功能
+function replyToComment(commentId, userName) {
+    document.getElementById('parent-id').value = commentId;
+    const textarea = document.querySelector('#comment-form textarea');
+    textarea.value = `@${userName} `;
+    textarea.focus();
+}
+</script>
+{% endblock %}

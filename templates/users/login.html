@@ -5,97 +5,423 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card border-0 shadow">
-            <div class="card-header bg-primary text-white text-center py-4">
-                <h3 class="mb-0">
-                    <i class="bi bi-box-arrow-in-right me-2"></i>欢迎回来
-                </h3>
-                <p class="mt-2 mb-0 small">登录到你的账户</p>
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-lg">
+            <!-- 卡片头部 -->
+            <div class="card-header bg-gradient-primary text-white py-4">
+                <div class="text-center">
+                    <h2 class="mb-1">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>欢迎回来
+                    </h2>
+                    <p class="mb-0 opacity-75">登录MyBlog，继续你的创作之旅</p>
+                </div>
             </div>
 
+            <!-- 卡片主体 -->
             <div class="card-body p-4 p-md-5">
-                <form method="POST">
+                <!-- 登录表单 -->
+                <form method="post" novalidate>
                     {% csrf_token %}
 
-                    <!-- 用户名/邮箱 -->
-                    <div class="mb-3">
-                        {{ form.username|as_crispy_field }}
+                    <!-- 表单错误提示 -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- 用户名输入 -->
+                    <div class="form-floating mb-3">
+                        <input type="text"
+                               name="username"
+                               id="id_username"
+                               class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                               placeholder="用户名"
+                               required
+                               autofocus>
+                        <label for="id_username">
+                            <i class="bi bi-person me-1"></i>用户名
+                        </label>
+                        {% for error in form.username.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    <!-- 密码 -->
+                    <!-- 密码输入 -->
+                    <div class="form-floating mb-3">
+                        <div class="input-group">
+                            <input type="password"
+                                   name="password"
+                                   id="id_password"
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                   placeholder="密码"
+                                   required>
+                            <button class="btn btn-outline-secondary password-toggle" type="button">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <label for="id_password">
+                                <i class="bi bi-lock me-1"></i>密码
+                            </label>
+                        </div>
+                        {% for error in form.password.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- 记住我选项 -->
                     <div class="mb-3">
-                        {{ form.password|as_crispy_field }}
-                        <div class="text-end mt-1">
-                            <a href="{% url 'password_reset' %}" class="small text-decoration-none">
-                                忘记密码？
-                            </a>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me">
+                            <label class="form-check-label" for="remember_me">
+                                保持登录状态
+                            </label>
                         </div>
                     </div>
 
-                    <!-- 记住我 -->
-                    <div class="form-check mb-4">
-                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember">
-                        <label class="form-check-label small" for="rememberMe">
-                            记住我
-                        </label>
-                    </div>
+                    <input type="hidden" name="next" value="{{ next|default:'/articles/' }}">
 
                     <!-- 提交按钮 -->
-                    <div class="d-grid mb-4">
+                    <div class="d-grid mt-4">
                         <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="bi bi-lock me-2"></i>登录
+                            <i class="bi bi-box-arrow-in-right me-2"></i>立即登录
                         </button>
                     </div>
+                </form>
 
-                    <!-- 社交登录 -->
-                    <div class="text-center mb-4">
-                        <p class="text-muted mb-3">或使用以下方式登录</p>
-                        <div class="d-flex justify-content-center gap-3">
-                            <button type="button" class="btn btn-outline-danger">
-                                <i class="bi bi-google"></i> Google
-                            </button>
-                            <button type="button" class="btn btn-outline-dark">
-                                <i class="bi bi-github"></i> GitHub
-                            </button>
-                            <button type="button" class="btn btn-outline-primary">
-                                <i class="bi bi-wechat"></i> 微信
-                            </button>
+                <!-- 忘记密码链接 -->
+                <div class="text-end mt-3">
+                    <a href="#" class="text-decoration-none small">
+                        <i class="bi bi-key me-1"></i>忘记密码？
+                    </a>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="position-relative my-4">
+                    <hr>
+                    <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
+                        其他方式
+                    </span>
+                </div>
+
+                <!-- 社交登录 -->
+                <div class="row g-2 mb-4">
+                    <div class="col">
+                        <button type="button" class="btn btn-outline-dark w-100">
+                            <i class="bi bi-github me-2"></i>GitHub登录
+                        </button>
+                    </div>
+                    <div class="col">
+                        <button type="button" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-google me-2"></i>Google登录
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 注册链接 -->
+                <div class="text-center mt-4">
+                    <p class="mb-2">
+                        还没有账号？
+                        <a href="{% url 'users:register' %}" class="text-decoration-none fw-semibold">
+                            立即注册
+                        </a>
+                    </p>
+                    <p class="small text-muted mb-0">
+                        或者
+                        <a href="{% url 'articles:article_list' %}" class="text-decoration-none">
+                            以游客身份浏览
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 卡片底部 -->
+            <div class="card-footer bg-light py-3">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            建议使用强密码保护您的账户
                         </div>
                     </div>
-
-                    <!-- 注册链接 -->
-                    <div class="text-center border-top pt-4">
-                        <p class="mb-0">
-                            还没有账号？
-                            <a href="{% url 'register' %}" class="text-decoration-none fw-bold">
-                                立即注册
-                            </a>
-                        </p>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#demoAccounts">
+                            <i class="bi bi-person-lines-fill me-1"></i>演示账号
+                        </button>
                     </div>
-                </form>
+                </div>
+
+                <!-- 演示账号折叠面板 -->
+                <div class="collapse mt-3" id="demoAccounts">
+                    <div class="card card-body">
+                        <h6 class="mb-2">演示账号（仅供测试）</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <strong>管理员：</strong>
+                                <span class="text-muted">admin / 12345678</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>普通用户：</strong>
+                                <span class="text-muted">user1 / 12345678</span>
+                            </div>
+                        </div>
+                        <small class="text-danger">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            请勿在生产环境使用这些密码
+                        </small>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- 游客访问 -->
-        <div class="mt-4 text-center">
-            <p class="text-muted mb-2">想先浏览一下？</p>
-            <a href="{% url 'article_list' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-eye me-2"></i>以游客身份浏览
-            </a>
+        <!-- 特色功能展示 -->
+        <div class="mt-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center py-4">
+                            <div class="mb-3">
+                                <i class="bi bi-journal-text display-5 text-primary"></i>
+                            </div>
+                            <h5>自由创作</h5>
+                            <p class="text-muted small mb-0">撰写技术文章，分享知识经验</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center py-4">
+                            <div class="mb-3">
+                                <i class="bi bi-chat-heart display-5 text-success"></i>
+                            </div>
+                            <h5>社区互动</h5>
+                            <p class="text-muted small mb-0">与志同道合的开发者交流讨论</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center py-4">
+                            <div class="mb-3">
+                                <i class="bi bi-graph-up display-5 text-warning"></i>
+                            </div>
+                            <h5>成长记录</h5>
+                            <p class="text-muted small mb-0">记录你的技术成长历程</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 {% endblock %}
 
+{% block extra_css %}
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .form-floating > .form-control,
+    .form-floating > .form-control-plaintext,
+    .form-floating > .form-select {
+        height: calc(3.5rem + 2px);
+        padding: 1rem 0.75rem;
+    }
+
+    .form-floating > label {
+        padding: 1rem 0.75rem;
+    }
+
+    .input-group .password-toggle {
+        height: calc(3.5rem + 2px);
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .form-check-input:checked {
+        background-color: #764ba2;
+        border-color: #764ba2;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-outline-dark:hover {
+        background-color: #212529;
+        color: white;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #0d6efd;
+        color: white;
+    }
+
+    .collapse .card {
+        border: 1px solid rgba(0,0,0,.125);
+    }
+</style>
+{% endblock %}
+
 {% block extra_js %}
 <script>
-    // 自动聚焦到用户名输入框
-    document.addEventListener('DOMContentLoaded', function() {
-        const usernameInput = document.querySelector('input[name="username"]');
-        if (usernameInput) {
-            usernameInput.focus();
+document.addEventListener('DOMContentLoaded', function() {
+    // 显示/隐藏密码功能
+    const passwordToggles = document.querySelectorAll('.password-toggle');
+    passwordToggles.forEach(toggle => {
+        toggle.addEventListener('click', function() {
+            const input = this.closest('.input-group').querySelector('input');
+            const icon = this.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+                this.classList.remove('btn-outline-secondary');
+                this.classList.add('btn-secondary');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+                this.classList.remove('btn-secondary');
+                this.classList.add('btn-outline-secondary');
+            }
+        });
+    });
+
+    // 自动填充演示账号
+    const demoAccountBtn = document.querySelector('[data-bs-target="#demoAccounts"]');
+    demoAccountBtn.addEventListener('click', function(e) {
+        // 防止在演示账号面板展开时填充
+        if (!document.getElementById('demoAccounts').classList.contains('show')) {
+            return;
+        }
+
+        // 为演示账号添加点击填充功能
+        const demoAccounts = document.querySelectorAll('.demo-account');
+        demoAccounts.forEach(account => {
+            account.addEventListener('click', function() {
+                const [username, password] = this.textContent.split(' / ');
+                document.getElementById('id_username').value = username.trim();
+                document.getElementById('id_password').value = password.trim();
+
+                // 关闭折叠面板
+                const collapse = new bootstrap.Collapse(document.getElementById('demoAccounts'));
+                collapse.hide();
+            });
+        });
+    });
+
+    // 表单提交动画
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        // 添加加载动画
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            登录中...
+        `;
+        submitBtn.classList.add('disabled');
+    });
+
+    // 输入框焦点效果
+    const inputs = document.querySelectorAll('.form-control');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('focused');
+        });
+    });
+
+    // 键盘快捷键
+    document.addEventListener('keydown', function(e) {
+        // Ctrl + Enter 提交表单
+        if (e.ctrlKey && e.key === 'Enter') {
+            const activeElement = document.activeElement;
+            if (activeElement.tagName === 'INPUT' && activeElement.type !== 'submit') {
+                form.requestSubmit();
+            }
+        }
+
+        // Esc 清空表单
+        if (e.key === 'Escape') {
+            form.reset();
         }
     });
+
+    // 自动填充检测和提示
+    const usernameInput = document.getElementById('id_username');
+    const passwordInput = document.getElementById('id_password');
+
+    // 检测浏览器自动填充
+    setTimeout(() => {
+        if (usernameInput.value || passwordInput.value) {
+            showToast('检测到自动填充的登录信息', 'info');
+        }
+    }, 100);
+
+    // Toast提示函数
+    function showToast(message, type = 'info') {
+        const toastContainer = document.getElementById('toast-container') || createToastContainer();
+        const toastId = 'toast-' + Date.now();
+
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center text-bg-${type} border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-info-circle me-2"></i>${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+
+        toastContainer.innerHTML += toastHtml;
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
+        toast.show();
+
+        toastElement.addEventListener('hidden.bs.toast', function() {
+            this.remove();
+        });
+    }
+
+    function createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container position-fixed top-0 end-0 p-3';
+        container.style.zIndex = '1090';
+        document.body.appendChild(container);
+        return container;
+    }
+});
 </script>
 {% endblock %}

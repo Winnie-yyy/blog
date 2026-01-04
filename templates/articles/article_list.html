@@ -1,10 +1,170 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block title %}文章列表 - MyBlog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- 页面标题 -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                {% if search_query %}
+                搜索结果：{{ search_query }}
+                {% elif request.GET.tag %}
+                标签：{{ request.GET.tag }}
+                {% else %}
+                最新文章
+                {% endif %}
+            </h1>
+            <div>
+                <a href="{% url 'articles:article_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> 写文章
+                </a>
+            </div>
+        </div>
+
+        <!-- 文章列表 -->
+        {% for article in articles %}
+        <div class="article-card card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <!-- 封面图 -->
+                    {% if article.cover_image %}
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <img src="{{ article.cover_image.url }}"
+                             alt="{{ article.title }}"
+                             class="img-fluid rounded"
+                             style="max-height: 200px; object-fit: cover;">
+                    </div>
+                    {% endif %}
+
+                    <!-- 文章内容 -->
+                    <div class="{% if article.cover_image %}col-md-8{% else %}col-12{% endif %}">
+                        <h2 class="card-title h4">
+                            <a href="{{ article.get_absolute_url }}" class="text-decoration-none text-dark">
+                                {{ article.title }}
+                            </a>
+                        </h2>
+
+                        <div class="article-meta mb-3">
+                            <span class="me-3">
+                                <i class="bi bi-person"></i>
+                                {{ article.author.username }}
+                            </span>
+                            <span class="me-3">
+                                <i class="bi bi-calendar"></i>
+                                {{ article.publish|date:"Y年m月d日" }}
+                            </span>
+                            <span class="me-3">
+                                <i class="bi bi-eye"></i>
+                                {{ article.views }} 浏览
+                            </span>
+                            <span class="me-3">
+                                <i class="bi bi-chat"></i>
+                                {{ article.comments_count }} 评论
+                            </span>
+                            <span>
+                                <i class="bi bi-heart"></i>
+                                {{ article.likes_count }} 赞
+                            </span>
+                        </div>
+
+                        <p class="card-text">
+                            {{ article.summary|default:article.content|striptags|truncatechars:200 }}
+                        </p>
+
+                        <!-- 标签 -->
+                        <div class="mb-3">
+                            {% for tag in article.tags.all %}
+                            <a href="?tag={{ tag.name }}" class="badge bg-light text-dark text-decoration-none me-1">
+                                #{{ tag.name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+
+                        <a href="{{ article.get_absolute_url }}" class="btn btn-outline-primary">
+                            阅读全文 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- 没有文章时的提示 -->
+        <div class="text-center py-5">
+            <i class="bi bi-journal-x display-1 text-muted"></i>
+            <h3 class="mt-3">{% if search_query %}没有找到相关文章{% else %}暂无文章{% endif %}</h3>
+            <p class="text-muted">
+                {% if search_query %}
+                尝试使用其他关键词搜索
+                {% else %}
+                {% if user.is_authenticated %}
+                <a href="{% url 'articles:article_create' %}">写第一篇文章</a>
+                {% else %}
+                登录后可以发表文章
+                {% endif %}
+                {% endif %}
+            </p>
+        </div>
+        {% endfor %}
+
+        <!-- 分页 -->
+        {% if is_paginated %}
+        <nav aria-label="文章分页" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}">
+                        上一页
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}">
+                        下一页
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 可以在这里添加文章列表页特定的JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    // 例如：为文章卡片添加悬停效果
+    const articleCards = document.querySelectorAll('.article-card');
+    articleCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 2px 5px rgba(0,0,0,0.1)';
+        });
+    });
+});
+</script>
+{% endblock %}

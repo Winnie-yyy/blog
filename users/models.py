@@ -1,20 +1,36 @@
+# users/models.py
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
 class User(AbstractUser):
-    # 扩展用户模型
-    avatar = models.ImageField(upload_to='avatars/', default='default-avatar.png')
-    bio = models.TextField(max_length=500, blank=True)
-    website = models.URLField(blank=True)
-    location = models.CharField(max_length=100, blank=True)
+    # 添加自定义字段
+    bio = models.TextField(max_length=500, blank=True, verbose_name='个人简介')
+    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True, verbose_name='头像')
+    website = models.URLField(blank=True, verbose_name='个人网站')
+    location = models.CharField(max_length=100, blank=True, verbose_name='所在地')
 
-    # 社交媒体链接
-    github = models.URLField(blank=True)
-    twitter = models.URLField(blank=True)
+    # 添加 related_name 避免冲突
+    groups = models.ManyToManyField(
+        'auth.Group',
+        verbose_name='groups',
+        blank=True,
+        help_text='The groups this user belongs to.',
+        related_name='custom_user_set',  # 添加 related_name
+        related_query_name='user'
+    )
+    user_permissions = models.ManyToManyField(
+        'auth.Permission',
+        verbose_name='user permissions',
+        blank=True,
+        help_text='Specific permissions for this user.',
+        related_name='custom_user_set',  # 添加 related_name
+        related_query_name='user'
+    )
 
     class Meta:
-        db_table = 'users'
+        verbose_name = '用户'
+        verbose_name_plural = '用户'
 
     def __str__(self):
         return self.username

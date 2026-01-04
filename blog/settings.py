@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 
+from articles.apps import ArticlesConfig
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -38,6 +40,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'crispy_forms',
+    'crispy_bootstrap4',
+    'taggit',  # 标签功能
+    'ckeditor',  # 富文本编辑器
     'users',
     'articles',
     'comments',
@@ -134,4 +139,20 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# 富文本编辑器配置
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'full',
+        'height': 300,
+        'width': '100%',
+    },
+}
 
+# 标签配置
+TAGGIT_CASE_INSENSITIVE = True
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
+CRISPY_TEMPLATE_PACK = "bootstrap4"
+
+LOGIN_URL = '/login/'  # 改为你的登录页面URL
+LOGIN_REDIRECT_URL = '/'  # 登录后重定向到首页
+LOGOUT_REDIRECT_URL = '/'  # 登出后重定向到首页
